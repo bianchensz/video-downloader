@@ -1,0 +1,81 @@
+视频下载器 使用说明
+====================
+
+一、这是什么
+  双击就能下载 抖音 / B站 / YouTube / 其他 yt-dlp 支持的网站视频。
+  Python、yt-dlp、ffmpeg、node 都已经打包在这个文件夹里，
+  目标电脑不需要安装任何东西；只有抖音取直链时，需要电脑上有 Chrome 或 Edge。
+  需要登录状态 / 高清画质的站点（B站大会员、YouTube 登录态等），
+  脚本会优先读 Firefox 的 cookie，详见第五条。
+
+二、第一次使用
+  1. 把整个“视频下载器”文件夹解压到一个路径简单的位置，例如 D:\视频下载器
+     （路径可以有中文；尽量不要放进 C:\Program Files）
+  2. 双击“双击运行下载器.bat”
+  3. 把视频链接粘贴进去，回车
+  4. 下完可以继续粘贴下一条；直接回车退出
+
+  如果 Windows 提示“Windows 已保护你的电脑”：
+  右键 zip 文件 → 属性 → 勾选“解除锁定” → 确定，再解压；
+  或者直接运行文件夹里的 exe/bat，选择“仍要运行”。
+
+三、合集 / 播放列表 / B站多P
+  双击“双击下载合集.bat”，粘贴合集链接即可。
+  每个合集会在下载目录下建一个同名文件夹，文件按 01、02… 编号。
+
+四、下载到哪里
+  固定是“程序所在文件夹\download”，例如程序解压在 D:\视频下载器，
+  文件就下载到 D:\视频下载器\download（第一次运行会自动建好）。
+  想换位置：把整个“视频下载器”文件夹搬走即可，download 会跟着走。
+  config.ini 里没有下载目录这一项，不用改。
+
+五、登录状态 / cookie（B站高清、需要登录的站点）
+  脚本会从浏览器里读已经保存的 cookie，默认顺序固定是：
+      Firefox → Chrome → Edge
+  也就是：只要装了 Firefox，就永远用 Firefox，不会去碰 Chrome / Edge。
+  为什么要这样：
+    · Firefox 的 cookie 用系统 NSS 库加密，yt-dlp 能直接读；
+    · Chrome / Edge 从 127 版开始默认开启 App-Bound Encryption，
+      普通程序解不开（会报 Failed to decrypt with DPAPI），
+      所以就算电脑上装了 Chrome，也别指望能从它那里读到 cookie。
+  怎么用：
+    1. 装一个 Firefox（https://www.mozilla.org/firefox/）
+    2. 在 Firefox 里正常登录 B站 / YouTube 等站点，勾选“记住登录”
+    3. 不用退出 Firefox，直接运行本程序即可
+  读不到 cookie 时会怎样：脚本自动去掉 cookie 再试一次，能下的照样下，
+  但通常是 480P 左右；需要登录才能看的内容会失败。
+  想强制指定浏览器：config.ini 的 [cookies] browser 改成
+  firefox / chrome / edge / none（none = 完全不读 cookie）。
+
+六、代理（YouTube 几乎必须）
+  YouTube 在国内需要代理。用记事本打开 config.ini：
+      [network]
+      proxy_youtube = http://127.0.0.1:7890
+  把地址换成你自己的代理端口。
+  留空时：脚本先试直连；如果本机 7890 端口开着，会自动使用它。
+  B站 / 抖音一般不需要代理，proxy_bilibili 留空即可。
+
+七、画质
+  默认最高 720P（H.264 优先，自动合并成 mp4）。
+  想改默认值：config.ini 的 [capture] 里改 height = 1080。
+  临时改一次：在命令行里运行
+      双击运行下载器.bat --height 1080 <链接>
+  或者按住 Shift 右键文件夹空白处 → “在此处打开 PowerShell”，再执行上面命令。
+
+八、常见问题
+  · 抖音提示“浏览器调试端口没有就绪”：确认装了 Chrome 或 Edge；
+    杀毒软件有时会拦截本地调试端口，把本程序加入白名单后重试。
+  · YouTube 报错：先确认代理在浏览器里能打开 YouTube，再检查 config.ini。
+  · 提示找不到 yt-dlp / ffmpeg / node：bin 文件夹可能被杀毒软件删了，
+    恢复后重试，或重新解压。
+  · B站高清需要大会员：脚本会读本机浏览器的登录 cookie，
+    优先 Firefox，其次 Chrome / Edge（见第五条）；
+    没装 Firefox、或 Chrome 读不出来时会自动退回不带 cookie 下载（通常 480P 左右）。
+  · 想确认这次用的是哪个浏览器：看窗口顶部 banner 里的“cookie”那一行，
+    显示 firefox（优先）就是正走 Firefox；显示 chrome/edge 说明没找到 Firefox。
+  · 文件名被截断：正常，程序用 --trim-filenames 120 防止路径过长。
+
+九、内置组件与升级
+  Python 3.13 (embeddable) · yt-dlp 最新版 · ffmpeg essentials · Node.js 22
+  升级 yt-dlp：把新的 yt-dlp.exe 覆盖 bin\yt-dlp.exe 即可。
+  升级 ffmpeg：覆盖 bin\ffmpeg.exe、bin\ffprobe.exe。

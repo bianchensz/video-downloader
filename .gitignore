@@ -1,0 +1,11 @@
+# 构建产物
+dist/
+bin/
+runtime/
+*.zip
+
+# 运行时产物
+download/
+__pycache__/
+*.py[cod]
+*.log
